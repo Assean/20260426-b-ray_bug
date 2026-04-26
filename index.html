@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 路網圖靜態切版</title>
+  <script src="jquery.js"></script>
+</head>
+<body>
+    <div id="app">
+        <h1>數字 {{ number }}</h1>
+        <p>
+            <div v-if="tif"><h1>if</h1></div>
+            <input type="text" v-model="number">
+            <button @click="ToDoif">if</button>
+            <button @click="mins">-</button>
+            <button @click="plus">+</button>
+        </p>
+        <p>
+            <input type="text" v-model="value">
+            <button @click="addItem">新增</button>
+            <button @click="delItem">Delete</button>
+            
+            <div v-for="(item, index) in list" :key="item.id">
+                {{ item.id }}.{{ item.name }} 
+                <button @click="removeSpecific(index)">刪除</button>
+            </div>
+
+        <p>
+            <ul v-if="users && users.length">
+                <li v-for="(user, index) in users" :key="index">
+                    {{ user.username }}
+                </li>
+            </ul>
+        </p>
+
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script>
+    const { createApp, ref } = Vue
+
+    createApp({
+        setup(){
+            const tif = ref(true)
+            const number = ref(0)
+            const list = ref([])
+            const value = ref('')
+            const id = ref(1)
+
+            function plus() {
+                number.value += 1
+            }
+
+            function ToDoif() {
+                tif.value = !tif.value
+            }
+
+            function mins() {
+                number.value -= 1
+            }
+
+            function addItem() {
+                if(!value.value) return; 
+                list.value.push({
+                    id: id.value++, 
+                    name: value.value, 
+                })
+                value.value = ''
+            }
+
+     
+            function delItem() {
+                list.value.pop();
+            }
+
+           
+            function removeSpecific(index) {
+                list.value.splice(index, 1);
+            }
+
+
+            const users = ref([]); 
+            const isloading = ref(false)
+                    
+            const getUsers = async () => {
+                isloading.value = true;
+                try {
+                    const res = await fetch("./sql.php?do=getusers")
+      
+                    users.value = await res.json(); 
+                    console.log(users.value)
+                } catch (err) {
+                    console.error("抓取失敗", err);
+                } finally {
+                    isloading.value = false
+                }
+            }
+            
+            getUsers();
+            
+            return {
+
+                users, 
+                number,
+                mins,
+                plus,
+                tif,
+                ToDoif,
+                list,
+                value,
+                addItem,
+                delItem, 
+                removeSpecific
+            }
+        }
+    }).mount('#app')
+  </script>
+</body>
+</html>
